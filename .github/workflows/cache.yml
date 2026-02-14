@@ -1,0 +1,43 @@
+name: CI with dependency cache
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      # Cache npm dependencies (works even for a beginner repo)
+      - name: Cache dependencies
+        id: cache-deps
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.npm
+            node_modules
+          key: cache-9273009
+
+      - name: prime-cache-9273009
+        run: echo "cache-hit=${{ steps.cache-deps.outputs.cache-hit }}"
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Create package.json if missing (so install works)
+        run: |
+          if [ ! -f package.json ]; then
+            npm init -y
+          fi
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Build (optional)
+        run: echo "Done"
